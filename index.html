@@ -9,13 +9,13 @@
     <style>
         * {
             box-sizing: border-box;
+            font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
         }
         body {
             padding: 20px;
-            max-width: 600px;
+            max-width: 800px;
             margin: 0 auto;
             background: #f5f5f5;
         }
@@ -28,17 +28,19 @@
         h1, h2 {
             color: #2c3e50;
             margin-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        h1 {
+            font-size: 24px;
             text-align: center;
         }
         h2 {
             font-size: 18px;
             margin-top: 20px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
         }
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
         label {
             display: block;
@@ -53,318 +55,323 @@
             border-radius: 5px;
             font-size: 16px;
         }
-        .radio-group {
-            display: flex;
-            gap: 15px;
-            margin-top: 5px;
+        textarea {
+            min-height: 120px;
+            resize: vertical;
         }
-        .radio-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
+        .required::after {
+            content: " *";
+            color: red;
         }
-        #photoPreview {
+        .photo-preview {
             width: 120px;
             height: 150px;
-            object-fit: cover;
             border: 1px solid #ddd;
             margin-top: 10px;
+            object-fit: cover;
             display: none;
         }
         .btn {
-            width: 100%;
-            padding: 12px;
             background: #3498db;
             color: white;
             border: none;
+            padding: 12px 20px;
             border-radius: 5px;
-            font-size: 18px;
-            margin-top: 20px;
+            font-size: 16px;
             cursor: pointer;
+            margin: 20px 5px;
+            width: 48%;
         }
         .btn:hover {
             background: #2980b9;
         }
-        #resumeOutput {
-            display: none;
+        .resume-preview {
             margin-top: 30px;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
+            display: none;
         }
-        .resume-header {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 20px;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+        }
+        table, th, td {
+            border: 1px solid #333;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+            white-space: pre-wrap !important;
+            word-wrap: break-word !important;
+        }
+        th {
+            background: #3498db;
+            color: white;
+            width: 30%;
+            font-weight: bold;
+        }
+        .photo-cell {
+            text-align: center;
         }
         .resume-photo {
-            width: 120px;
-            height: 150px;
+            width: 100px;
+            height: 130px;
             object-fit: cover;
         }
-        .resume-info h3 {
-            font-size: 22px;
-            margin-bottom: 5px;
-        }
-        .resume-section {
-            margin-bottom: 15px;
-        }
-        .resume-section h4 {
-            margin-bottom: 8px;
-            color: #2c3e50;
-        }
-        .resume-line {
-            margin-bottom: 5px;
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Domestic Helper Resume Generator</h1>
-        <h2>Basic Information (Required)</h2>
-        
-        <div class="form-group">
-            <label>Currently working in Hong Kong?</label>
-            <div class="radio-group">
-                <div class="radio-item"><input type="radio" name="workHK" value="Yes" required> Yes</div>
-                <div class="radio-item"><input type="radio" name="workHK" value="No"> No</div>
+        <h1>Hong Kong Domestic Helper Resume Generator</h1>
+
+        <form id="resumeForm">
+            <h2>Basic Information</h2>
+            <div class="form-group">
+                <label class="required">Currently working in Hong Kong?</label>
+                <select id="workHK" required>
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
             </div>
-        </div>
 
-        <div class="form-group">
-            <label>Upload Photo</label>
-            <input type="file" id="photoInput" accept="image/*" required>
-            <img id="photoPreview">
-        </div>
-
-        <div class="form-group">
-            <label>Full Name</label>
-            <input type="text" id="fullName" required>
-        </div>
-
-        <div class="form-group">
-            <label>Nationality</label>
-            <input type="text" id="nationality" required>
-        </div>
-
-        <div class="form-group">
-            <label>Age</label>
-            <input type="number" id="age" required>
-        </div>
-
-        <div class="form-group">
-            <label>Education Level</label>
-            <select id="education" required>
-                <option value="">Select</option>
-                <option>Primary School</option>
-                <option>Secondary School</option>
-                <option>University</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>Will finish contract soon?</label>
-            <div class="radio-group">
-                <div class="radio-item"><input type="radio" name="finishContract" value="Yes" required> Yes</div>
-                <div class="radio-item"><input type="radio" name="finishContract" value="No"> No</div>
+            <div class="form-group">
+                <label class="required">Upload Photo</label>
+                <input type="file" id="photo" accept="image/*" required onchange="previewPhoto(event)">
+                <img id="photoPreview" class="photo-preview">
             </div>
-        </div>
 
-        <div class="form-group">
-            <label>Contract End Date</label>
-            <input type="date" id="contractEnd" required>
-        </div>
-
-        <div class="form-group">
-            <label>Available Start Date</label>
-            <input type="date" id="startDate" required>
-        </div>
-
-        <div class="form-group">
-            <label>Phone Number</label>
-            <input type="tel" id="phone" required>
-        </div>
-
-        <div class="form-group">
-            <label>WhatsApp Number</label>
-            <input type="tel" id="whatsapp" required>
-        </div>
-
-        <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" id="email" required>
-        </div>
-
-        <div class="form-group">
-            <label>Have children?</label>
-            <div class="radio-group">
-                <div class="radio-item"><input type="radio" name="hasChild" value="Yes"> Yes</div>
-                <div class="radio-item"><input type="radio" name="hasChild" value="No"> No</div>
+            <div class="form-group">
+                <label class="required">Full Name</label>
+                <input type="text" id="name" required>
             </div>
+
+            <div class="form-group">
+                <label class="required">Nationality</label>
+                <input type="text" id="nationality" required>
+            </div>
+
+            <div class="form-group">
+                <label class="required">Age</label>
+                <input type="number" id="age" required min="18">
+            </div>
+
+            <div class="form-group">
+                <label class="required">Have Children?</label>
+                <select id="hasChild" required>
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Age of Oldest Child (Optional)</label>
+                <input type="number" id="childAge">
+            </div>
+
+            <div class="form-group">
+                <label class="required">Education Level</label>
+                <select id="education" required>
+                    <option value="">Select</option>
+                    <option value="Primary">Primary</option>
+                    <option value="Secondary">Secondary</option>
+                    <option value="University">University</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="required">Finishing Contract Soon?</label>
+                <select id="finishContract" required>
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="required">Contract End Date</label>
+                <input type="text" id="contractEnd" required placeholder="e.g. 2026-04-01">
+            </div>
+
+            <div class="form-group">
+                <label class="required">Available Start Date</label>
+                <input type="text" id="startDate" required placeholder="e.g. 2026-04-15">
+            </div>
+
+            <div class="form-group">
+                <label class="required">Phone Number</label>
+                <input type="text" id="phone" required>
+            </div>
+
+            <div class="form-group">
+                <label class="required">WhatsApp Number</label>
+                <input type="text" id="whatsapp" required>
+            </div>
+
+            <div class="form-group">
+                <label class="required">Email Address</label>
+                <input type="email" id="email" required>
+            </div>
+
+            <h2>Work Experience</h2>
+            <div class="form-group">
+                <label class="required">Work Experience 1</label>
+                <input type="text" id="exp1Period" placeholder="Period (e.g. 2023-2025)" required>
+                <input type="text" id="exp1Loc" placeholder="Location" required style="margin-top:5px;">
+                <select id="exp1Duty" required style="margin-top:5px;">
+                    <option value="">Select Duty</option>
+                    <option value="Newborn Care">Newborn Care</option>
+                    <option value="Child Care">Child Care</option>
+                    <option value="Elderly Care">Elderly Care</option>
+                </select>
+                <select id="exp1Contract" required style="margin-top:5px;" title="Finished Contract?">
+                    <option value="">Finished Contract?</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Work Experience 2 (Optional)</label>
+                <input type="text" id="exp2Period" placeholder="Period (e.g. 2023-2025)">
+                <input type="text" id="exp2Loc" placeholder="Location" style="margin-top:5px;">
+                <select id="exp2Duty" style="margin-top:5px;">
+                    <option value="">Select Duty</option>
+                    <option value="Newborn Care">Newborn Care</option>
+                    <option value="Child Care">Child Care</option>
+                    <option value="Elderly Care">Elderly Care</option>
+                </select>
+                <select id="exp2Contract" style="margin-top:5px;" title="Finished Contract?">
+                    <option value="">Finished Contract?</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Work Experience 3 (Optional)</label>
+                <input type="text" id="exp3Period" placeholder="Period (e.g. 2023-2025)">
+                <input type="text" id="exp3Loc" placeholder="Location" style="margin-top:5px;">
+                <select id="exp3Duty" style="margin-top:5px;">
+                    <option value="">Select Duty</option>
+                    <option value="Newborn Care">Newborn Care</option>
+                    <option value="Child Care">Child Care</option>
+                    <option value="Elderly Care">Elderly Care</option>
+                </select>
+                <select id="exp3Contract" style="margin-top:5px;" title="Finished Contract?">
+                    <option value="">Finished Contract?</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn">Generate Resume</button>
+                <button type="button" class="btn" onclick="downloadPDF()" id="downloadBtn" disabled>Download PDF</button>
+            </div>
+        </form>
+
+        <div class="resume-preview" id="resumePreview">
+            <h2>Resume Preview</h2>
+            <table id="resumeTable">
+                <tr>
+                    <th>Photo</th>
+                    <td class="photo-cell"><img id="resumePhoto" class="resume-photo"></td>
+                </tr>
+                <tr><th>Full Name</th><td id="pName"></td></tr>
+                <tr><th>Nationality</th><td id="pNationality"></td></tr>
+                <tr><th>Age</th><td id="pAge"></td></tr>
+                <tr><th>Working in HK Now</th><td id="pWorkHK"></td></tr>
+                <tr><th>Have Children</th><td id="pHasChild"></td></tr>
+                <tr><th>Oldest Child Age</th><td id="pChildAge"></td></tr>
+                <tr><th>Education</th><td id="pEducation"></td></tr>
+                <tr><th>Finishing Contract</th><td id="pFinishContract"></td></tr>
+                <tr><th>Contract End Date</th><td id="pContractEnd"></td></tr>
+                <tr><th>Available Date</th><td id="pStartDate"></td></tr>
+                <tr><th>Phone</th><td id="pPhone"></td></tr>
+                <tr><th>WhatsApp</th><td id="pWhatsapp"></td></tr>
+                <tr><th>Email</th><td id="pEmail"></td></tr>
+                <tr><th>Work Experience 1</th><td id="pExp1"></td></tr>
+                <tr><th>Work Experience 2</th><td id="pExp2"></td></tr>
+                <tr><th>Work Experience 3</th><td id="pExp3"></td></tr>
+            </table>
         </div>
-
-        <div class="form-group" id="childAgeGroup" style="display:none;">
-            <label>Age of oldest child</label>
-            <input type="number" id="childAge">
-        </div>
-
-        <h2>Work Experience (1 Required, 2&3 Optional)</h2>
-        <div class="form-group">
-            <label>Work Experience 1 - Period</label>
-            <input type="text" id="exp1Period" required placeholder="e.g. 2020-2023">
-            <label>Work Experience 1 - Location</label>
-            <input type="text" id="exp1Location" required>
-            <label>Work Experience 1 - Duty</label>
-            <select id="exp1Duty" required>
-                <option value="">Select</option>
-                <option>Newborn Care</option>
-                <option>Child Care</option>
-                <option>Elderly Care</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>Work Experience 2 (Optional) - Period</label>
-            <input type="text" id="exp2Period" placeholder="e.g. 2020-2023">
-            <label>Work Experience 2 - Location</label>
-            <input type="text" id="exp2Location">
-            <label>Work Experience 2 - Duty</label>
-            <select id="exp2Duty">
-                <option value="">Select</option>
-                <option>Newborn Care</option>
-                <option>Child Care</option>
-                <option>Elderly Care</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>Work Experience 3 (Optional) - Period</label>
-            <input type="text" id="exp3Period" placeholder="e.g. 2020-2023">
-            <label>Work Experience 3 - Location</label>
-            <input type="text" id="exp3Location">
-            <label>Work Experience 3 - Duty</label>
-            <select id="exp3Duty">
-                <option value="">Select</option>
-                <option>Newborn Care</option>
-                <option>Child Care</option>
-                <option>Elderly Care</option>
-            </select>
-        </div>
-
-        <button class="btn" onclick="generateResume()">Generate & Download PDF</button>
-
-        <div id="resumeOutput"></div>
     </div>
 
     <script>
-        // Child age field show/hide
-        document.querySelectorAll('input[name="hasChild"]').forEach(radio => {
-            radio.addEventListener('change', () => {
-                document.getElementById('childAgeGroup').style.display = radio.value === 'Yes' ? 'block' : 'none';
-            });
+        // 照片预览
+        function previewPhoto(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const preview = document.getElementById('photoPreview');
+                const resumePhoto = document.getElementById('resumePhoto');
+                preview.src = reader.result;
+                preview.style.display = 'block';
+                resumePhoto.src = reader.result;
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // 生成简历
+        document.getElementById('resumeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            document.getElementById('pName').textContent = document.getElementById('name').value;
+            document.getElementById('pNationality').textContent = document.getElementById('nationality').value;
+            document.getElementById('pAge').textContent = document.getElementById('age').value;
+            document.getElementById('pWorkHK').textContent = document.getElementById('workHK').value;
+            document.getElementById('pHoldsChild').textContent = document.getElementById('hasChild').value;
+            document.getElementById('pChildAge').textContent = document.getElementById('childAge').value || 'N/A';
+            document.getElementById('pEducation').textContent = document.getElementById('education').value;
+            document.getElementById('pFinishContract').textContent = document.getElementById('finishContract').value;
+            document.getElementById('pContractEnd').textContent = document.getElementById('contractEnd').value;
+            document.getElementById('pStartDate').textContent = document.getElementById('startDate').value;
+            document.getElementById('pPhone').textContent = document.getElementById('phone').value;
+            document.getElementById('pWhatsapp').textContent = document.getElementById('whatsapp').value;
+            document.getElementById('pEmail').textContent = document.getElementById('email').value;
+
+            const exp1 = `${document.getElementById('exp1Period').value} | ${document.getElementById('exp1Loc').value} | ${document.getElementById('exp1Duty').value} | Finished: ${document.getElementById('exp1Contract').value}`;
+            const exp2 = document.getElementById('exp2Period').value ? `${document.getElementById('exp2Period').value} | ${document.getElementById('exp2Loc').value} | ${document.getElementById('exp2Duty').value} | Finished: ${document.getElementById('exp2Contract').value || 'No'}` : 'N/A';
+            const exp3 = document.getElementById('exp3Period').value ? `${document.getElementById('exp3Period').value} | ${document.getElementById('exp3Loc').value} | ${document.getElementById('exp3Duty').value} | Finished: ${document.getElementById('exp3Contract').value || 'No'}` : 'N/A';
+            
+            document.getElementById('pExp1').textContent = exp1;
+            document.getElementById('pExp2').textContent = exp2;
+            document.getElementById('pExp3').textContent = exp3;
+
+            document.getElementById('resumePreview').style.display = 'block';
+            document.getElementById('downloadBtn').disabled = false;
         });
 
-        // Photo preview
-        const photoInput = document.getElementById('photoInput');
-        const photoPreview = document.getElementById('photoPreview');
-        photoInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    photoPreview.src = event.target.result;
-                    photoPreview.style.display = 'block';
-                }
-                reader.readAsDataURL(file);
-            }
-        });
-
-        // Generate resume and PDF
-        async function generateResume() {
+        // 导出PDF：竖直16:9 + 完整信息
+        function downloadPDF() {
             const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF('p', 'mm', 'a4');
-
-            // Get form data
-            const workHK = document.querySelector('input[name="workHK"]:checked').value;
-            const fullName = document.getElementById('fullName').value;
-            const nationality = document.getElementById('nationality').value;
-            const age = document.getElementById('age').value;
-            const education = document.getElementById('education').value;
-            const finishContract = document.querySelector('input[name="finishContract"]:checked').value;
-            const contractEnd = document.getElementById('contractEnd').value;
-            const startDate = document.getElementById('startDate').value;
-            const phone = document.getElementById('phone').value;
-            const whatsapp = document.getElementById('whatsapp').value;
-            const email = document.getElementById('email').value;
-            const hasChild = document.querySelector('input[name="hasChild"]:checked')?.value || 'No';
-            const childAge = document.getElementById('childAge').value;
-
-            // Experience
-            const exp1 = {
-                period: document.getElementById('exp1Period').value,
-                location: document.getElementById('exp1Location').value,
-                duty: document.getElementById('exp1Duty').value
-            };
-            const exp2 = {
-                period: document.getElementById('exp2Period').value,
-                location: document.getElementById('exp2Location').value,
-                duty: document.getElementById('exp2Duty').value
-            };
-            const exp3 = {
-                period: document.getElementById('exp3Period').value,
-                location: document.getElementById('exp3Location').value,
-                duty: document.getElementById('exp3Duty').value
-            };
-
-            // Build resume HTML
-            let resumeHTML = `
-            <div class="resume-header">
-                <img src="${photoPreview.src}" class="resume-photo">
-                <div class="resume-info">
-                    <h3>${fullName}</h3>
-                    <p>Domestic Helper (Hong Kong)</p>
-                </div>
-            </div>
-            <div class="resume-section">
-                <h4>Basic Information</h4>
-                <div class="resume-line">Currently in HK: ${workHK}</div>
-                <div class="resume-line">Nationality: ${nationality}</div>
-                <div class="resume-line">Age: ${age}</div>
-                <div class="resume-line">Education: ${education}</div>
-                <div class="resume-line">Finish Contract Soon: ${finishContract}</div>
-                <div class="resume-line">Contract End: ${contractEnd}</div>
-                <div class="resume-line">Available Date: ${startDate}</div>
-                <div class="resume-line">Phone: ${phone}</div>
-                <div class="resume-line">WhatsApp: ${whatsapp}</div>
-                <div class="resume-line">Email: ${email}</div>
-            `;
-
-            if(hasChild === 'Yes' && childAge) {
-                resumeHTML += `<div class="resume-line">Oldest Child Age: ${childAge}</div>`;
-            }
-
-            resumeHTML += `</div><div class="resume-section"><h4>Work Experience</h4>`;
-            resumeHTML += `<div class="resume-line"><b>Experience 1:</b> ${exp1.period} | ${exp1.location} | ${exp1.duty}</div>`;
-            if(exp2.period && exp2.location && exp2.duty) {
-                resumeHTML += `<div class="resume-line"><b>Experience 2:</b> ${exp2.period} | ${exp2.location} | ${exp2.duty}</div>`;
-            }
-            if(exp3.period && exp3.location && exp3.duty) {
-                resumeHTML += `<div class="resume-line"><b>Experience 3:</b> ${exp3.period} | ${exp3.location} | ${exp3.duty}</div>`;
-            }
-            resumeHTML += `</div>`;
-
-            const outputDiv = document.getElementById('resumeOutput');
-            outputDiv.innerHTML = resumeHTML;
-            outputDiv.style.display = 'block';
-
-            // Generate PDF
-            await html2canvas(outputDiv, {scale: 2}).then(canvas => {
+            // 严格设置：竖直 16:9 页面比例
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: [105, 186.666] // 16:9 竖版标准尺寸
+            });
+            
+            const resume = document.getElementById('resumeTable');
+            
+            html2canvas(resume, { 
+                scale: 2,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
                 const imgData = canvas.toDataURL('image/jpeg', 1.0);
-                const imgWidth = 210;
+                // 自适应16:9页面宽度
+                const imgWidth = 95;
                 const imgHeight = canvas.height * imgWidth / canvas.width;
-                pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-                pdf.save(`${fullName}_Domestic_Helper_Resume.pdf`);
+                
+                doc.addImage(imgData, 'JPEG', 5, 5, imgWidth, imgHeight);
+                doc.save(`Domestic_Helper_Resume_${document.getElementById('name').value}.pdf`);
             });
         }
     </script>
